@@ -24,6 +24,7 @@ bte badapple.mp4
 - **Playback controls** — Pause, seek, adjust playback speed, loop, and more.
 - **Efficient rendering** — Frame skipping and differential terminal updates.
 - **Terminal restoration** — Restores terminal state when playback exits.
+- **BTE Web** — The same rendering engine, compiled to WebAssembly, runs in the browser (see [BTE Web](#bte-web)).
 
 ## Installation
 
@@ -197,6 +198,29 @@ bte config reset
 
 Command-line options take priority over environment variables, which take priority over configuration file values.
 
+## BTE Web
+
+BTE also runs in the browser. Open an image, GIF, or video and it is shown as colored Braille art — everything happens on your machine, nothing is uploaded.
+
+- **Same renderer as the CLI.** The web app calls the existing Rust rendering code through WebAssembly (`crates/bte-wasm`), and its output is byte-for-byte identical to `bte render` (checked by golden tests and in a real browser).
+- **Images, GIFs, videos.** PNG, JPEG, WebP, BMP, GIF (frame timing, transparency, disposal, loops), and any video the browser can play, with audio, seeking, speed, loop, volume, and mute.
+- **All render modes.** Adaptive, Luminance, Edge, Solid; None / Ordered / Floyd–Steinberg dithering; brightness, contrast, threshold, columns × rows, fit, and more, updated live.
+- **Copy and export.** Copy Braille, Copy with color (ANSI escape codes), Download TXT, Download HTML — always the frame you see.
+- **Responsive.** Rendering runs in a Web Worker; dark UI that works on desktop and mobile.
+
+Build and run locally:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version <version in Cargo.lock> --locked
+bash scripts/build-wasm.sh          # builds the WebAssembly module
+cd web && npm ci && npm run dev     # http://localhost:5173
+```
+
+The site is published with GitHub Pages by `.github/workflows/web.yml` (Settings → Pages → Source: GitHub Actions). Details, limits, and the verification status are in [docs/web.md](docs/web.md).
+
+The command-line player is unchanged: the `bte` crate keeps everything terminal-specific behind its default `cli` feature, which is what lets the same crate compile for WebAssembly.
+
 ## Building from Source
 
 BTE is written in Rust and uses the 2024 edition.
@@ -241,7 +265,7 @@ Terminal capabilities and media playback behavior may vary depending on the oper
 - Recording terminal output is not supported.
 - BTE is a terminal application, not a GUI media player.
 - Standard input is buffered before playback rather than streamed directly.
-- Video playback requires FFmpeg and FFprobe.
+- Video playback requires FFmpeg and FFprobe (BTE Web uses the browser's own video decoder instead).
 
 ## License
 

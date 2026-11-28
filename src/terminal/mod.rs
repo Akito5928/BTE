@@ -1,13 +1,18 @@
 //! Terminal geometry. Phase 1 only queries the size; there is no raw mode,
 //! alternate screen or resize handling yet.
 
+#[cfg(feature = "cli")]
 pub mod backend;
 pub mod capabilities;
 pub mod diff;
+#[cfg(feature = "cli")]
 pub mod restore;
+#[cfg(feature = "cli")]
 pub mod status;
 
+#[cfg(feature = "cli")]
 use crate::error::BteError;
+#[cfg(feature = "cli")]
 use backend::TerminalSizeSource;
 
 /// Size of the whole terminal window in character cells.
@@ -63,6 +68,7 @@ impl TerminalSize {
 }
 
 /// Queries `source` and validates the result.
+#[cfg(feature = "cli")]
 pub fn query_terminal_size(source: &dyn TerminalSizeSource) -> Result<TerminalSize, BteError> {
     let (cols, rows) = source
         .size()
@@ -78,6 +84,7 @@ pub fn query_terminal_size(source: &dyn TerminalSizeSource) -> Result<TerminalSi
 /// Windows consoles need virtual terminal processing switched on; on other
 /// systems this is a no-op. Returns `false` when ANSI output is not
 /// supported.
+#[cfg(feature = "cli")]
 pub fn enable_ansi_output() -> bool {
     #[cfg(windows)]
     {
