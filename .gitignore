@@ -1,1 +1,4 @@
 /target
+
+# Web (see web/.gitignore for the rest)
+node_modules/

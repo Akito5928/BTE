@@ -88,6 +88,17 @@ pub fn load_gif(path: &Path) -> Result<GifAnimation, BteError> {
 
 /// Decodes GIF data; `path` is only used in error messages.
 pub fn decode_gif(bytes: &[u8], path: &Path) -> Result<GifAnimation, BteError> {
+    decode_gif_with_limit(bytes, path, MAX_FRAME_BYTES)
+}
+
+/// Like [`decode_gif`] with an explicit limit on the memory (in bytes) that
+/// the decoded frames may occupy. Memory-constrained hosts such as the web
+/// build use a smaller limit than the terminal player.
+pub fn decode_gif_with_limit(
+    bytes: &[u8],
+    path: &Path,
+    max_frame_bytes: u64,
+) -> Result<GifAnimation, BteError> {
     let decode_error = |source| BteError::Decode {
         path: path.to_path_buf(),
         source,
@@ -102,11 +113,11 @@ pub fn decode_gif(bytes: &[u8], path: &Path) -> Result<GifAnimation, BteError> {
         let duration = delay_seconds(n, d);
         let image = frame.into_buffer();
         used += u64::from(image.width()) * u64::from(image.height()) * 4;
-        if used > MAX_FRAME_BYTES {
+        if used > max_frame_bytes {
             return Err(BteError::Input(format!(
                 "'{}' is too large to play (decoded frames exceed {} MiB)",
                 path.display(),
-                MAX_FRAME_BYTES >> 20
+                max_frame_bytes >> 20
             )));
         }
         frames.push(GifFrame {

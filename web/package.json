@@ -1,0 +1,24 @@
+{
+  "name": "bte-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BTE Web: images, GIFs and videos as Braille art in the browser",
+  "scripts": {
+    "wasm": "bash ../scripts/build-wasm.sh",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "e2e": "node e2e/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.6",
+    "jsdom": "^26.1.0",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

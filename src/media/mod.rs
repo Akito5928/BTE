@@ -1,10 +1,13 @@
 //! Media loading and probing: still images, GIF animations and video (via
 //! external FFmpeg / FFprobe processes).
 
+#[cfg(feature = "cli")]
 pub mod ffmpeg;
 pub mod gif;
 pub mod image;
+#[cfg(feature = "cli")]
 pub mod probe;
+#[cfg(feature = "cli")]
 pub mod stdin;
 
 use std::fs::File;

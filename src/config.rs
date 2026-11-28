@@ -5,6 +5,7 @@
 //! (`#[serde(default)]`): a partial file only overrides the keys it contains.
 //! File persistence lives in [`store`].
 
+#[cfg(feature = "cli")]
 pub mod store;
 
 use serde::{Deserialize, Serialize};

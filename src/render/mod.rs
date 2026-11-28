@@ -5,6 +5,7 @@ pub mod braille;
 pub mod color;
 pub mod dither;
 pub mod edge;
+pub mod export;
 pub mod frame;
 pub mod luminance;
 pub mod plane;

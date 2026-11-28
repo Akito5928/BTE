@@ -1,0 +1,119 @@
+name: Web
+
+# Builds BTE Web (the Rust core compiled to WebAssembly + the TypeScript UI),
+# tests it in Node and in a real Chrome, and publishes it to GitHub Pages from main.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "crates/**", "src/**", "Cargo.toml", "Cargo.lock", "scripts/build-wasm.sh", "scripts/gen-web-golden.mjs", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", "crates/**", "src/**", "Cargo.toml", "Cargo.lock", "scripts/build-wasm.sh", "scripts/gen-web-golden.mjs", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-bindgen CLI (the version pinned in Cargo.lock)
+        run: |
+          v="$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/[^0-9.]/,"",$0); print; exit}' Cargo.lock)"
+          echo "wasm-bindgen $v"
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$v/wasm-bindgen-$v-x86_64-unknown-linux-musl.tar.gz" | tar xz
+          sudo install "wasm-bindgen-$v-x86_64-unknown-linux-musl/wasm-bindgen" /usr/local/bin/wasm-bindgen
+          wasm-bindgen --version
+
+      - name: Rust - adapter tests and lints
+        run: |
+          cargo test -p bte-wasm --locked
+          cargo clippy -p bte --no-default-features --lib --locked -- -D warnings
+          cargo clippy -p bte-wasm --target wasm32-unknown-unknown --locked -- -D warnings
+
+      - name: Build the WebAssembly module
+        run: bash scripts/build-wasm.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web - install, typecheck, unit tests, build
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Web - browser tests (headless Chrome)
+        working-directory: web
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          CHROME_PATH="$(which google-chrome)" npm run e2e
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: web/e2e/screenshots
+          if-no-files-found: ignore
+
+      - name: Package the site for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  golden:
+    name: Golden files match the CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - run: cargo build --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerate goldens with the real CLI and require no difference
+        run: |
+          node scripts/gen-web-golden.mjs target/debug/bte
+          git diff --exit-code -- web/tests/golden
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build, golden]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
