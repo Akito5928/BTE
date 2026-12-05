@@ -28,10 +28,9 @@ bte video.mp4
 
 Try **[BTE Web](https://akito5928.github.io/BTE/)** in your browser.
 
-<!-- Add genuine captures from the running applications. -->
-| CLI | Web |
-|---|---|
-| ![CLI video rendering](assets/screenshots/cli-video.png) | ![BTE Web desktop](assets/screenshots/web-desktop.png) |
+![BTE animated demo](assets/demo.gif)
+
+Additional real screenshots can be added under [assets/screenshots](assets/screenshots/README.md).
 
 See [docs/web.md](docs/web.md) for architecture, limits, and verification details.
 
