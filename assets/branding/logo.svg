@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
+<title id="title">BTE</title><desc id="desc">BTE wordmark with a colorful Braille-inspired six-dot symbol.</desc>
+<defs><linearGradient id="braille" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19D3F3"/><stop offset=".35" stop-color="#477BFF"/><stop offset=".68" stop-color="#A66BFF"/><stop offset="1" stop-color="#FF6B9A"/></linearGradient></defs>
+<g fill="url(#braille)"><circle cx="64" cy="43" r="15"/><circle cx="108" cy="43" r="15"/><circle cx="64" cy="88" r="15"/><circle cx="108" cy="88" r="15"/><circle cx="64" cy="133" r="15"/><circle cx="108" cy="133" r="15"/></g>
+<path d="M158 24v132" stroke="#64748B" stroke-width="2"/>
+<text x="195" y="127" fill="#F8FAFC" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="112" font-weight="750" letter-spacing="4">BTE</text></svg>
