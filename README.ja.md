@@ -28,10 +28,7 @@ bte video.mp4
 
 ブラウザから **[BTE Web](https://akito5928.github.io/BTE/)** を試せます。
 
-<!-- 実際に動作しているアプリケーションから撮影した画像を配置してください。 -->
-| CLI | Web |
-|---|---|
-| ![CLI動画描画](assets/screenshots/cli-video.png) | ![BTE Webデスクトップ](assets/screenshots/web-desktop.png) |
+![BTE animated demo](assets/demo.gif)
 
 アーキテクチャ、制限事項、検証内容は[docs/web.md](docs/web.md)を参照してください。
 
