@@ -26,12 +26,11 @@ bte video.mp4
 
 ## デモ
 
-ブラウザから **[BTE Web](https://akito5928.github.io/BTE/)** を試せます。
+CLI版のデモです。ターミナル上でBTEが点字アートを描画する様子を確認できます。
 
-<!-- 実際に動作しているアプリケーションから撮影した画像を配置してください。 -->
-| CLI | Web |
-|---|---|
-| ![CLI動画描画](assets/screenshots/cli-video.png) | ![BTE Webデスクトップ](assets/screenshots/web-desktop.png) |
+![BTE CLI animated demo](assets/demo.gif)
+
+ブラウザ版は **[BTE Web](https://akito5928.github.io/BTE/)** から試せます。
 
 アーキテクチャ、制限事項、検証内容は[docs/web.md](docs/web.md)を参照してください。
 
