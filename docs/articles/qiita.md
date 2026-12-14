@@ -10,32 +10,31 @@ private: true
 
 ## はじめに
 
-ターミナル上で画像や動画をUnicode点字のドットとして表示するメディアプレイヤー「BTE」を開発しています。
+ターミナル上で画像や動画をUnicode点字のドットとして表示するメディアプレイヤー「BTE（Braille Terminal Explorer）」を開発しています。
+
+画像を文字で表現するツールはいくつかありますが、BTEではUnicode Braille Patternsを使い、点の組み合わせとANSIカラーでメディアを描画します。
 
 - GitHub: https://github.com/Akito5928/BTE
 - Web版: https://akito5928.github.io/BTE/
 
-## BTEとは
+## デモ
 
-BTEはRust製のCLIメディアプレイヤーです。Unicode Braille PatternsとANSIカラーを使って、画像・GIF・動画をターミナルに描画します。
+![BTE CLI demo](https://raw.githubusercontent.com/Akito5928/BTE/main/assets/demo.gif)
 
-## 表示デモ
-
-ここにリポジトリ内の実際のデモGIFを掲載する。
-
-## 主な機能
+## BTEの主な機能
 
 - Unicode点字による高密度な描画
-- True Colorなど複数のカラー出力モード
+- True Color、256色、16色、モノクロのカラー出力
 - Adaptive、Luminance、Edge、Solidの描画モード
-- Ordered、Floyd–Steinbergのディザリング
-- FFmpegを利用した動画再生
-- GIF再生
-- CLI動画の音声同期とPTSベースのタイミング制御
+- Ordered、Floyd–Steinbergなどのディザリング
+- 画像・GIF・動画の表示と再生
+- CLI動画再生時の音声同期とPresentation Timestampベースのタイミング制御
+
+CLIはWindows、Linux、macOSを対象としています。動画を再生する場合はFFmpegとFFprobeが必要です。
 
 ## 使い方
 
-GitHub Releasesから環境に合ったアーカイブを取得します。
+GitHub Releasesから利用する環境に合ったアーカイブを取得し、展開して実行します。
 
 ```bash
 bte image.png
@@ -43,22 +42,33 @@ bte animation.gif
 bte video.mp4
 ```
 
-CLIで動画を再生する場合はFFmpegとFFprobeが必要です。
+画像を一度だけ描画したい場合は、次のように使えます。
 
-## Web版も公開
+```bash
+bte render image.png
+```
 
-BTEにはブラウザから試せるWeb版もあります。
+## ブラウザ版も公開
+
+BTEには、インストールせずにブラウザから試せるWeb版もあります。
 
 https://akito5928.github.io/BTE/
 
-Web版はRustの描画コアをWebAssembly経由で利用します。動画再生はブラウザのHTMLVideoElementを利用し、ブラウザ内でファイルを処理します。
+Web版はRustの描画コアをWebAssembly経由で利用します。描画処理はWeb Workerで実行し、動画再生にはブラウザの`HTMLVideoElement`を利用しています。動画形式はブラウザのデコーダー対応状況に依存します。
 
-## 実装について
+ファイルはブラウザ内で処理され、サーバーへアップロードされません。
 
-CLIとWebで描画処理を共有するため、CLI固有機能をfeatureで分離し、WebAssemblyから描画コアを利用できるようにしています。詳しい設計、制限事項、テスト内容はdocs/web.mdに記載しています。
+## CLIとWebで描画処理を共有する
+
+CLIとWebで描画結果がずれないように、描画ロジックを共通のRustコアに集約しています。Web側ではWebAssemblyアダプターを通して同じ処理を呼び出します。
+
+実際の`bte render`から生成した42件のGolden Fixtureを使い、CLIとWebAssemblyの出力を比較しています。設計やテスト範囲、制限事項の詳細は[docs/web.md](https://github.com/Akito5928/BTE/blob/main/docs/web.md)にまとめています。
 
 ## おわりに
 
-BTEのソースコードとリリースはGitHubで公開しています。興味があればぜひ試してみてください。
+BTEは、ターミナルでもブラウザでもメディアを点字アートとして楽しめることを目指したプロジェクトです。興味があれば、ぜひ試してみてください。
 
-https://github.com/Akito5928/BTE
+- GitHub: https://github.com/Akito5928/BTE
+- Web版: https://akito5928.github.io/BTE/
+
+※この記事はQiita投稿前の下書きです。公開前にデモGIF、リンク、記事内容を確認してください。
