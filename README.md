@@ -26,11 +26,11 @@ bte video.mp4
 
 ## Demo
 
-Try **[BTE Web](https://akito5928.github.io/BTE/)** in your browser.
+The CLI demo below shows BTE rendering Braille art directly in a terminal.
 
-![BTE animated demo](assets/demo.gif)
+![BTE CLI animated demo](assets/demo.gif)
 
-Additional real screenshots can be added under [assets/screenshots](assets/screenshots/README.md).
+Try **[BTE Web](https://akito5928.github.io/BTE/)** in your browser for the browser-based renderer.
 
 See [docs/web.md](docs/web.md) for architecture, limits, and verification details.
 
